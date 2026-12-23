@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-mode="split">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src * data: blob: file:; media-src * data: blob: file:; connect-src blob:; base-uri 'none'; form-action 'none'">
+<title>Markdown 編輯器</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f7a5c'/%3E%3Cpath d='M6 22V10l5 6 5-6v12M23 10v11m-4-4 4 5 4-5' fill='none' stroke='white' stroke-width='2.6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+<!-- 文章樣式：閱讀畫面與「匯出 HTML」共用 -->
+<style id="article-css">
+:root {
+  color-scheme: light;
+  --paper: #fcfdfc; --ink: #1d2523; --muted: #5d6965; --line: #d9dfdc;
+  --soft: #f0f3f1; --accent: #1f7a5c;
+  --c-key: #8a3b8f; --c-str: #256b3e; --c-num: #a04a12; --c-fn: #1f5fa8; --c-com: #66736e;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #181d1b; --ink: #dde4e1; --muted: #98a5a0; --line: #333c39;
+  --soft: #222927; --accent: #6cc7a4;
+  --c-key: #d49ad8; --c-str: #94cf9f; --c-num: #e6a876; --c-fn: #8fbcf0; --c-com: #8a9892;
+}
+.article {
+  color: var(--ink); max-width: 46em; margin: 0 auto; line-height: 1.8;
+  font-family: "Noto Sans TC", "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  overflow-wrap: break-word;
+}
+.article > :first-child { margin-top: 0; }
+.article h1, .article h2, .article h3, .article h4, .article h5, .article h6 {
+  line-height: 1.35; margin: 1.9em 0 .6em; font-weight: 700; text-wrap: balance;
+}
+.article h1 { font-size: 2em; }
+.article h2 { font-size: 1.5em; padding-bottom: .3em; border-bottom: 1px solid var(--line); }
+.article h3 { font-size: 1.22em; }
+.article h4, .article h5, .article h6 { font-size: 1em; }
+.article h6 { color: var(--muted); }
+.article p, .article ul, .article ol, .article blockquote, .article pre, .article table, .article details { margin: 0 0 1.1em; }
+.article ul, .article ol { padding-left: 1.7em; }
+.article li > ul, .article li > ol { margin-bottom: 0; }
+.article li + li { margin-top: .25em; }
+.article li:has(> input[type="checkbox"]), .article li:has(> p > input[type="checkbox"]) { list-style: none; }
+.article li > input[type="checkbox"], .article li > p > input[type="checkbox"] { margin: 0 .5em 0 -1.4em; accent-color: var(--accent); }
+.article a { color: var(--accent); text-underline-offset: .2em; }
+.article img { max-width: 100%; height: auto; border-radius: 4px; }
+.article blockquote { padding: .1em 1.1em; border-left: 3px solid var(--accent); color: var(--muted); }
+.article blockquote > :last-child { margin-bottom: 0; }
+.article hr { border: 0; border-top: 1px solid var(--line); margin: 2.2em 0; }
+.article code { font-family: "Cascadia Code", Consolas, "Microsoft JhengHei", monospace; font-size: .88em; background: var(--soft); padding: .15em .4em; border-radius: 4px; }
+.article .codebox { position: relative; }
+.article pre { background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: .9em 1.1em; overflow-x: auto; line-height: 1.6; }
+.article pre code { background: none; padding: 0; }
+.article table { display: block; width: max-content; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.article th, .article td { border: 1px solid var(--line); padding: .45em .85em; }
+.article th { background: var(--soft); text-align: left; }
+.article .frontmatter { color: var(--muted); font-size: .88em; white-space: pre-wrap; }
+.article .missing-image { display: inline-block; padding: .4em .8em; border: 1px dashed var(--muted); border-radius: 4px; color: var(--muted); font-size: .9em; }
+.hljs-keyword, .hljs-literal, .hljs-selector-tag, .hljs-type, .hljs-name { color: var(--c-key); }
+.hljs-string, .hljs-regexp, .hljs-addition, .hljs-symbol { color: var(--c-str); }
+.hljs-number, .hljs-attr, .hljs-attribute, .hljs-variable, .hljs-deletion { color: var(--c-num); }
+.hljs-title, .hljs-section, .hljs-built_in, .hljs-selector-class, .hljs-selector-id { color: var(--c-fn); }
+.hljs-comment, .hljs-quote, .hljs-meta { color: var(--c-com); }
+</style>
+</head>
+<body>
+<header class="bar">
+  <button id="btn-side" aria-label="顯示或隱藏側邊欄" title="側邊欄" aria-expanded="true">☰</button>
+  <div class="docname"><span id="dirty" hidden title="尚未儲存">●</span><span id="name"></span></div>
+  <div class="actions">
+    <button id="btn-new" title="新文件 (Alt+N)">新增</button>
+    <button id="btn-open" title="開啟檔案 (Ctrl+O)">開啟</button>
+    <button id="btn-save" title="儲存 (Ctrl+S)">儲存</button>
+    <details class="menu" id="more">
+      <summary>更多</summary>
+      <div>
+        <button id="btn-saveas">另存新檔<kbd>Ctrl+Shift+S</kbd></button>
+        <button id="btn-export">匯出 HTML</button>
+        <button id="btn-pdf" hidden>匯出 PDF</button>
+        <button id="btn-print">列印<kbd>Ctrl+P</kbd></button>
+        <hr>
+        <label>外觀
+          <select id="theme"><option value="system">跟隨系統</option><option value="light">淺色</option><option value="dark">深色</option></select>
+        </label>
+        <label>字級
+          <select id="size"><option>14</option><option>16</option><option>18</option><option>20</option><option>24</option></select>
+        </label>
+        <label>同步捲動 <input type="checkbox" id="sync"></label>
+      </div>
+    </details>
+  </div>
+  <div class="modes" role="group" aria-label="檢視模式" title="切換檢視 (Ctrl+E)">
+    <button data-set-mode="edit">編輯</button><button data-set-mode="split">並排</button><button data-set-mode="read">閱讀</button>
+  </div>
+</header>
+
+<div class="body">
+  <aside id="side" aria-label="側邊欄">
+    <section class="outline">
+      <h2>大綱</h2>
+      <nav id="outline"></nav>
+    </section>
+    <section class="files">
+      <h2>資料夾 <button id="btn-folder">選擇…</button></h2>
+      <div id="tree"></div>
+    </section>
+    <section class="recent" id="recent-box" hidden>
+      <h2>最近開啟 <button id="btn-clear-recent">清除</button></h2>
+      <div id="recent"></div>
+    </section>
+  </aside>
+
+  <main>
+    <section class="pane-edit" aria-label="編輯區">
+      <div class="format" id="format" role="toolbar" aria-label="格式">
+        <button data-f="heading" title="標題（重複按可調整層級）">標題</button>
+        <button data-f="bold" title="粗體 (Ctrl+B)"><b>粗體</b></button>
+        <button data-f="italic" title="斜體 (Ctrl+I)"><i>斜體</i></button>
+        <button data-f="strike" title="刪除線">刪除線</button>
+        <button data-f="code" title="行內程式碼">行內碼</button>
+        <span></span>
+        <button data-f="ul" title="項目清單">清單</button>
+        <button data-f="ol" title="編號清單">編號</button>
+        <button data-f="task" title="待辦清單">待辦</button>
+        <button data-f="quote" title="引用">引用</button>
+        <span></span>
+        <button data-f="link" title="連結 (Ctrl+K)">連結</button>
+        <button data-f="image" title="圖片">圖片</button>
+        <button data-f="table" title="表格">表格</button>
+        <button data-f="fence" title="程式碼區塊">程式碼</button>
+        <button data-f="hr" title="分隔線">分隔線</button>
+      </div>
+      <div class="editwrap">
+        <textarea id="editor" spellcheck="false" aria-label="Markdown 內容" placeholder="在這裡輸入 Markdown，或把 .md 檔拖進來"></textarea>
+        <div id="mirror" aria-hidden="true"></div>
+      </div>
+    </section>
+    <section class="pane-read" id="reader" tabindex="0" aria-label="閱讀區">
+      <article class="article" id="preview"></article>
+    </section>
+  </main>
+</div>
+
+<footer class="status"><span id="count"></span><span id="cursor"></span></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="drop" hidden>放開即可開啟</div>
+
+<dialog id="ask">
+  <form method="dialog">
+    <p id="ask-text"></p>
+    <div id="ask-buttons"></div>
+  </form>
+</dialog>
+<input type="file" id="picker" accept=".md,.markdown,.mdown,.txt" hidden>
+
+<script src="vendor/marked.umd.js"></script>
+<script src="vendor/purify.min.js"></script>
+<script src="vendor/highlight.min.js"></script>
+<script src="native.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

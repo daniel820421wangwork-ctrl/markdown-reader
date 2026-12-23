@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'">
+<title>尋找</title>
+<style>
+:root { color-scheme: light dark; }
+body { margin: 0; height: 100vh; box-sizing: border-box; display: flex; align-items: center; gap: 4px; padding: 0 8px;
+  background: light-dark(#fcfdfc, #222927); color: light-dark(#1d2523, #dde4e1); border: 1px solid light-dark(#b9c3be, #4a5652);
+  font: 14px "Segoe UI", "Microsoft JhengHei UI", "PingFang TC", sans-serif; }
+input { flex: 1; min-width: 0; font: inherit; color: inherit; background: none; border: 0; outline: 0; padding: 6px; }
+output { font-size: 12px; opacity: .75; white-space: nowrap; font-variant-numeric: tabular-nums; }
+button { font: inherit; color: inherit; background: none; border: 0; border-radius: 4px; width: 28px; height: 28px; cursor: pointer; }
+button:hover, button:focus-visible { background: light-dark(#e3e9e6, #38423f); }
+</style>
+</head>
+<body>
+<input id="q" placeholder="尋找" aria-label="尋找文字">
+<output id="n"></output>
+<button id="prev" title="上一個 (Shift+Enter)" aria-label="上一個">↑</button>
+<button id="next" title="下一個 (Enter)" aria-label="下一個">↓</button>
+<button id="close" title="關閉 (Esc)" aria-label="關閉">✕</button>
+<script src="find.js"></script>
+</body>
+</html>

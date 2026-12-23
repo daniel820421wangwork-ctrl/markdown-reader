@@ -1,0 +1,73 @@
+{
+  "name": "markdown-reader",
+  "productName": "Markdown Reader",
+  "version": "1.0.0",
+  "private": true,
+  "description": "離線的 Markdown 編輯與閱讀器",
+  "author": "daniel820421wangwork-ctrl",
+  "homepage": "https://github.com/daniel820421wangwork-ctrl/markdown-reader",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never",
+    "test": "node test/smoke.mjs"
+  },
+  "build": {
+    "appId": "io.github.daniel820421wangwork-ctrl.markdown-reader",
+    "files": [
+      "electron/**",
+      "ui/**"
+    ],
+    "electronLanguages": [
+      "zh-TW",
+      "zh_TW",
+      "en-US",
+      "en"
+    ],
+    "fileAssociations": [
+      {
+        "ext": [
+          "md",
+          "markdown",
+          "mdown"
+        ],
+        "name": "Markdown",
+        "role": "Editor"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Markdown-Reader-${version}-Windows.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "artifactName": "Markdown-Reader-${version}-Mac.${ext}",
+      "category": "public.app-category.productivity",
+      "identity": "-",
+      "hardenedRuntime": false
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}
